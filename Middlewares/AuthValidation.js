@@ -1,7 +1,7 @@
 const joi = require('joi');
 // joi is used for data validation in Node.js applications.
 
-const signupValidation = (req, res, next) => {
+const registerValidation = (req, res, next) => {
     const schema = joi.object({
         name: joi.string().min(3).max(30).required(),
         email: joi.string().email().required(),
@@ -26,4 +26,4 @@ const loginValidation  = (req, res, next) => {
     }   
     next();
 };
-    module.exports = { signupValidation, loginValidation };
+    module.exports = { registerValidation, loginValidation };

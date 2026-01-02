@@ -12,8 +12,8 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const UserModel = require("../Models/User");
 
-// ------------------------- sign up ------------------------
-const signup = async (req, res) => {
+// ------------------------- register ------------------------
+const register = async (req, res) => {
     try {
         const { name, email, password } = req.body;
         const user = await UserModel.findOne({ email });
@@ -26,7 +26,7 @@ const signup = async (req, res) => {
         await userModel.save();
         res.status(201)
             .json({
-                message: "Signup successfully",
+                message: "Register successfully",
                 success: true
             })
     } catch (err) {
@@ -77,7 +77,7 @@ const login = async (req, res) => {
 }
 
 module.exports = {
-    signup,
+    register,
     login
  }
 // Payload

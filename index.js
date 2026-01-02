@@ -5,7 +5,7 @@ require('./Models/db'); // Connect to MongoDB
 const cors = require('cors');
 const AuthRouter = require('./Routes/AuthRouter');
 
-const port = process.env.PORT || 3000
+const port = process.env.PORT || 5000
 
 // Middleware
 app.use(express.json()); // Built-in JSON parser
