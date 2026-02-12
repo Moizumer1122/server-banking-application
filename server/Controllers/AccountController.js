@@ -59,5 +59,42 @@ const deleteAccount = async (req, res) => {
     }
 };
 
+const withdrawMoney = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { amount } = req.body;
+
+        // Convert input to a real number immediately
+        const withdrawAmount = Number(amount);
+
+        // Basic validation
+        if (isNaN(withdrawAmount) || withdrawAmount <= 0) {
+            return res.status(400).json({ message: "Invalid amount", success: false });
+        }
+
+        const account = await AccountModel.findById(id);
+        if (!account) {
+            return res.status(404).json({ message: "Account not found", success: false });
+        }
+
+        // 2. Logic check using the converted number
+        if (account.cashDeposit < withdrawAmount) {
+            return res.status(400).json({ message: "Insufficient balance", success: false });
+        }
+
+        // 3. Subtract using the converted number
+        account.cashDeposit -= withdrawAmount;
+        await account.save();
+
+        res.status(200).json({ 
+            message: `Successfully withdrawn Rs. ${withdrawAmount}`, 
+            success: true,
+            newBalance: account.cashDeposit 
+        });
+    } catch (err) {
+        console.error("Withdrawal Error:", err); // Added for debugging in your terminal
+        res.status(500).json({ message: "Transaction failed", success: false,error: err.message});
+    }
+};
 // 2. FIXED: Export the correct function name (createAccount)
-module.exports = { createAccount, getAccounts, deleteAccount };
+module.exports = { createAccount, getAccounts, deleteAccount, withdrawMoney };
