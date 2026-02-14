@@ -1,5 +1,5 @@
 const AccountModel = require("../Models/accounts");
-
+const TransactionModel = require("../Models/Transaction");
 // 1. Function is named createAccount
 const createAccount = async (req, res) => {
     try {
@@ -85,16 +85,57 @@ const withdrawMoney = async (req, res) => {
         // 3. Subtract using the converted number
         account.cashDeposit -= withdrawAmount;
         await account.save();
+        await TransactionModel.create({
+            accountId: id,
+            fullName: account.fullName,
+            type: 'Withdraw',
+            amount: withdrawAmount,
+            balanceAfter: account.cashDeposit
+        });
 
-        res.status(200).json({ 
-            message: `Successfully withdrawn Rs. ${withdrawAmount}`, 
+        res.status(200).json({
+            message: `Successfully withdrawn Rs. ${withdrawAmount}`,
             success: true,
-            newBalance: account.cashDeposit 
+            newBalance: account.cashDeposit
         });
     } catch (err) {
         console.error("Withdrawal Error:", err); // Added for debugging in your terminal
-        res.status(500).json({ message: "Transaction failed", success: false,error: err.message});
+        res.status(500).json({ message: "Transaction failed", success: false, error: err.message });
     }
 };
-// 2. FIXED: Export the correct function name (createAccount)
-module.exports = { createAccount, getAccounts, deleteAccount, withdrawMoney };
+
+const depositMoney = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { amount } = req.body;
+        const depositAmount = Number(amount);
+
+        if (isNaN(depositAmount) || depositAmount <= 0) {
+            return res.status(400).json({ message: "Invalid amount", success: false });
+        }
+
+        const account = await AccountModel.findById(id);
+        if (!account) {
+            return res.status(404).json({ message: "Account not found", success: false });
+        }
+
+        // The Logic Change: ADDING money
+        account.cashDeposit += depositAmount;
+        await account.save();
+        await TransactionModel.create({
+            accountId: id,
+            fullName: account.fullName,
+            type: 'Deposit',
+            amount: depositAmount,
+            balanceAfter: account.cashDeposit
+        });
+        res.status(200).json({
+            message: `Successfully deposited Rs. ${depositAmount}`,
+            success: true,
+            newBalance: account.cashDeposit
+        });
+    } catch (err) {
+        res.status(500).json({ message: "Deposit failed", success: false });
+    }
+};
+module.exports = { createAccount, getAccounts, deleteAccount, withdrawMoney, depositMoney };
